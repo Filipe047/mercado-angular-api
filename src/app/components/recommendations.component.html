@@ -1,0 +1,74 @@
+<section class="forecast-page">
+  <header class="forecast-heading">
+    <div><span class="forecast-eyebrow">ANÁLISE PREDITIVA · GESTÃO</span><h1>Procura e stock, com contexto</h1><p>Veja o que pode ter mais procura e quais os produtos que talvez precise de repor, com base no histórico de vendas da loja.</p></div>
+    <div class="forecast-heading-actions"><button class="import-history-button" type="button" (click)="openImport()">＋ Importar histórico</button><span class="demo-badge">ANÁLISE DA LOJA</span></div>
+  </header>
+
+  @if (importOpen()) {
+    <section class="forecast-card history-import-card" aria-labelledby="historyImportTitle">
+      <div class="card-heading"><div><span class="card-kicker">HISTÓRICO DE VENDAS</span><h2 id="historyImportTitle">Importar vendas mensais</h2><p>Registe unidades por produto e segmente clientes registados e compras avulsas.</p></div><button class="import-close" type="button" (click)="closeImport()" aria-label="Fechar">×</button></div>
+      <form class="history-import-form" (ngSubmit)="submitImport()" #historyForm="ngForm" novalidate>
+        <label>Mês<input type="month" name="historyMonth" [(ngModel)]="importDraft.month" required></label>
+        <label>Produto<select name="historyProduct" [(ngModel)]="importDraft.productId" required><option value="" disabled>Selecione</option>@for (product of products(); track product.id) { <option [value]="product.id">{{ product.name }} · {{ product.id }}</option> }</select></label>
+        <label>Unidades — registados<input type="number" name="registeredUnits" min="0" step="1" [(ngModel)]="importDraft.registeredUnits" required></label>
+        <label>Unidades — avulsos<input type="number" name="visitorUnits" min="0" step="1" [(ngModel)]="importDraft.visitorUnits" required></label>
+        <div class="history-import-actions"><span>Os registos guardados passam a fazer parte da análise da loja.</span><button type="submit" [disabled]="!historyForm.valid || !products().length || isImporting()">{{ isImporting() ? 'A importar…' : 'Guardar registo mensal' }}</button></div>
+      </form>
+      @if (importError()) { <p class="import-feedback error" role="alert">{{ importError() }}</p> }
+      @if (importSuccess()) { <p class="import-feedback success" role="status">{{ importSuccess() }}</p> }
+    </section>
+  }
+
+  <div class="forecast-notice"><strong>Como ler estas previsões</strong><span>A previsão numérica dá mais peso aos últimos 3 meses (65%), à média dos últimos 12 meses (25%) e às vendas do mês atual (10%). A IA interpreta esses resultados e cruza-os com segmentos, comportamento de compra e sazonalidade para propor as ações abaixo. As estimativas dependem dos dados disponíveis e devem ser validadas antes de encomendar.</span></div>
+
+  <div class="forecast-grid">
+    <section class="forecast-card history-card">
+      <div class="card-heading"><div><span class="card-kicker">{{ months().length }} MESES · UNIDADES</span><h2>Histórico e sazonalidade</h2><p>Compras identificadas vs. avulsas.</p></div><div class="legend"><span class="legend-registered">Registados</span><span class="legend-visitor">Avulsos</span></div></div>
+      <div class="month-chart" role="img" aria-label="Histórico mensal de unidades vendidas">
+        @for (month of months(); track month.month) {
+          <div class="month-column"><div class="stacked-bar"><i class="visitor-bar" [style.height.%]="barHeight(month.visitorUnits)"></i><i class="registered-bar" [style.height.%]="barHeight(month.registeredUnits)"></i></div><span>{{ monthLabel(month.month) }}</span></div>
+        } @empty { <p class="forecast-empty">Sem histórico mensal. Importe observações reais para iniciar a análise de sazonalidade.</p> }
+      </div>
+      <p class="chart-footnote">Este gráfico mostra as unidades vendidas registadas mês a mês.</p>
+    </section>
+
+    <section class="forecast-card segment-card">
+      <div class="card-heading"><div><span class="card-kicker">SEGMENTAÇÃO</span><h2>Dois comportamentos</h2><p>Personalização apenas quando existe um perfil.</p></div></div>
+      <label class="customer-picker">Cliente registado
+        <select [value]="selectedCustomerId()" (change)="selectCustomer($any($event.target).value)"><option value="">Tendência de compras avulsas</option>@for (customer of customers(); track customer.id) { <option [value]="customer.id">{{ customer.name }}</option> }</select>
+      </label>
+      <div class="segment-result"><span class="segment-icon">{{ personalized()?.customer ? 'R' : 'A' }}</span><div><strong>{{ personalized()?.customer?.name ?? 'Compras avulsas / visitantes' }}</strong><span>Recomendação: <b>{{ personalized()?.productName ?? 'A carregar…' }}</b></span><small>{{ personalized()?.reason ?? '' }}</small></div>@if (customerRecommendationError()) { <small class="api-inline-error">{{ customerRecommendationError() }}</small> }</div>
+      <p class="segment-caveat">Clientes avulsos não são identificados individualmente. A previsão apresentada para este segmento é agregada.</p>
+    </section>
+  </div>
+
+  <section class="forecast-card recommendations-card">
+    <div class="card-heading recommendations-heading">
+      <div><span class="card-kicker">ANÁLISE DA IA</span><h2>Ações sugeridas pela IA</h2><p>Vendas, comportamento dos clientes, segmentos, sazonalidade e risco de stock orientam estas sugestões.</p></div>
+      <div class="recommendation-controls"><button class="refresh-recommendations" type="button" (click)="refreshRecommendations()" [disabled]="recommendationsLoading()"><svg><use href="#i-clock"/></svg>{{ recommendationsLoading() ? 'A analisar…' : 'Atualizar análise' }}</button><span class="recommendation-count">{{ recommendations().length }} {{ recommendations().length === 1 ? 'ação' : 'ações' }}</span></div>
+    </div>
+    <div class="recommendation-list">
+      @if (recommendationsLoading()) {
+        <div class="recommendation-state" role="status"><span class="recommendation-spinner"></span><strong>A IA está a analisar os dados da loja…</strong><small>Estamos a cruzar vendas, segmentos, sazonalidade e stock.</small></div>
+      } @else if (recommendationsError()) {
+        <div class="recommendation-state recommendation-state-error" role="alert"><strong>Não foi possível gerar as sugestões agora.</strong><small>{{ recommendationsError() }}</small><button class="refresh-recommendations" type="button" (click)="refreshRecommendations()">Tentar novamente</button></div>
+      } @else if (recommendations().length) {
+        @for (item of recommendations(); track item.title) {
+          <article class="recommendation" [class]="'tone-' + item.tone"><span class="recommendation-mark">↗</span><div class="recommendation-copy"><h3>{{ item.title }}</h3><p>{{ item.detail }}</p><strong>{{ item.action }}</strong>@if (item.basis?.length) { <ul class="recommendation-basis" aria-label="Dados considerados">@for (source of item.basis; track source) { <li>{{ source }}</li> }</ul> }</div><span class="suggested-label">IA</span></article>
+        }
+      } @else {
+        <div class="recommendation-state"><strong>Ainda não há dados suficientes para sugerir ações.</strong><small>Registe vendas e importe o histórico mensal para incluir comportamento e sazonalidade na análise.</small></div>
+      }
+    </div>
+  </section>
+
+  <section class="forecast-card table-card">
+    <div class="card-heading"><div><span class="card-kicker">PREVISÃO DE 30 DIAS</span><h2>Procura por produto e cobertura</h2><p>Volume projetado, stock disponível e sugestão de reposição.</p></div></div>
+    <div class="table-scroll"><table><thead><tr><th>PRODUTO</th><th>PREVISÃO</th><th>REGISTADOS</th><th>AVULSOS</th><th>STOCK</th><th>COBERTURA</th><th>REPOR</th></tr></thead><tbody>
+      @for (item of forecasts(); track item.product.id) {
+        <tr><td><strong>{{ item.product.name }}</strong><small>{{ item.product.category }} · confiança {{ item.confidence }} · {{ item.monthlyUnits > 0 ? (item.trendPercent > 0 ? '+' : '') + item.trendPercent + '% vs média anual' : 'sem histórico de procura' }}</small></td><td>{{ item.monthlyUnits }} {{ item.product.unit }}</td><td>{{ item.registeredUnits }}</td><td>{{ item.visitorUnits }}</td><td>{{ item.onHand }}</td><td>{{ item.monthlyUnits > 0 ? item.daysOfCover + ' dias' : '—' }}</td><td><b [class.reorder-needed]="item.reorderUnits > 0">{{ item.reorderUnits }} {{ item.product.unit }}</b></td></tr>
+      } @empty { <tr><td colspan="7" class="forecast-empty">Ainda não existem produtos para calcular previsões.</td></tr> }
+    </tbody></table></div>
+  </section>
+  <p class="forecast-disclaimer">As previsões são estimativas baseadas nos registos disponíveis — não são uma garantia. Quanto mais completo estiver o histórico de vendas, stock, promoções e prazos de entrega, mais útil será a análise. Confirme as sugestões antes de encomendar.</p>
+</section>

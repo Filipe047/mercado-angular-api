@@ -1,0 +1,154 @@
+/* Identidade Mercado: verde-floresta, creme e lima. A preferência é apenas visual. */
+:root{
+  color-scheme:light;
+  --canvas:#f7f8f5;--surface:#fff;--surface-soft:#f8faf5;--surface-hover:#eff4e9;
+  --ink:#26392f;--ink-soft:#405348;--muted:#849087;--muted-strong:#657367;
+  --line:#e6eae2;--line-strong:#cbd6c7;--accent:#b8ed71;--accent-strong:#688f4d;--accent-soft:#edf5e6;
+  --sidebar:#112a24;--sidebar-raised:#18342b;--sidebar-border:#29443b;--sidebar-hover:#203d32;
+  --sidebar-active:#29483a;--sidebar-ink:#f7f8f2;--sidebar-subtle:#aabbb0;--sidebar-muted:#91a096;
+  --user-bubble:#264a38;--user-bubble-ink:#f2f6ed;--danger:#a74337;--danger-soft:#fff3f1;--danger-line:#edc7c2;--warning:#956119;
+  font-family:'DM Sans',Arial,sans-serif;font-size:16px;color:var(--ink);background:var(--canvas);
+  font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-optical-sizing:auto
+}
+:root[data-theme='dark']{
+  color-scheme:dark;
+  --canvas:#111b16;--surface:#19261f;--surface-soft:#202f26;--surface-hover:#293b30;
+  --ink:#edf3eb;--ink-soft:#d1ddd0;--muted:#9aab9d;--muted-strong:#b4c3b5;
+  --line:#304338;--line-strong:#435b49;--accent:#b8ed71;--accent-strong:#c3f288;--accent-soft:#2c412f;
+  --sidebar:#10261e;--sidebar-raised:#173329;--sidebar-border:#2c493a;--sidebar-hover:#244335;
+  --sidebar-active:#29483a;--sidebar-ink:#f3f7ee;--sidebar-subtle:#bdd0c1;--sidebar-muted:#9bad9f;
+  --user-bubble:#426a3c;--user-bubble-ink:#f5faef;--danger:#ffaaa0;--danger-soft:#382522;--danger-line:#69413a;--warning:#f0c27b
+}
+*{box-sizing:border-box}
+html,body{width:100%;min-width:320px;min-height:100%;margin:0;background:var(--canvas);color:var(--ink)}
+body{font-family:'DM Sans',Arial,sans-serif;font-size:16px}
+button,input,textarea,select{font:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent-strong);outline-offset:2px}
+::selection{background:color-mix(in srgb,var(--accent) 55%,transparent);color:var(--ink)}
+
+/* Shared controls and surfaces follow the active color scheme. */
+:root[data-theme] input,:root[data-theme] textarea,:root[data-theme] select{color:var(--ink);border-color:var(--line-strong);background-color:var(--surface)}
+:root[data-theme] input::placeholder,:root[data-theme] textarea::placeholder{color:var(--muted)}
+:root[data-theme] app-dashboard .panel,:root[data-theme] app-dashboard .metric-card,
+:root[data-theme] app-pos .identify-card,:root[data-theme] app-pos .products-area,:root[data-theme] app-pos .cart-panel,
+:root[data-theme] app-pos .receipt-modal,:root[data-theme] app-recommendations .forecast-card,
+:root[data-theme] app-recommendations .history-import-card,:root[data-theme] app-login .form-panel{
+  background:var(--surface);border-color:var(--line);color:var(--ink)
+}
+:root[data-theme] app-dashboard .demo-banner,:root[data-theme] app-dashboard .metric-card,
+:root[data-theme] app-recommendations .forecast-notice,:root[data-theme] app-recommendations .segment-result,
+:root[data-theme] app-recommendations .recommendation-state{border-color:var(--line);background:var(--surface-soft)}
+:root[data-theme] app-dashboard .section-label-row h2,:root[data-theme] app-dashboard .panel-heading h3,
+:root[data-theme] app-dashboard .metric-number,:root[data-theme] app-dashboard .stock-product strong,
+:root[data-theme] app-dashboard .stock-level strong,:root[data-theme] app-dashboard .table-customer strong,
+:root[data-theme] app-dashboard .amount-cell,:root[data-theme] app-pos .identify-content h2,
+:root[data-theme] app-pos .products-title h2,:root[data-theme] app-pos .cart-heading h2,
+:root[data-theme] app-pos .confirmed-info strong,:root[data-theme] app-pos .product-name,
+:root[data-theme] app-recommendations .forecast-heading h1,:root[data-theme] app-recommendations .card-heading h2,
+:root[data-theme] app-recommendations .recommendation h3,:root[data-theme] app-recommendations td:first-child strong,
+:root[data-theme] app-login .login-card h2{color:var(--ink)}
+:root[data-theme] app-dashboard .page-heading h1,:root[data-theme] app-pos .pos-heading h1{color:var(--ink)}
+:root[data-theme] app-dashboard p,:root[data-theme] app-dashboard .metric-top,:root[data-theme] app-dashboard .metric-foot,
+:root[data-theme] app-dashboard .chart-key,:root[data-theme] app-dashboard .chart-y,:root[data-theme] app-dashboard .chart-x,
+:root[data-theme] app-dashboard td,:root[data-theme] app-pos .pos-heading p,:root[data-theme] app-pos .identify-content>p,
+:root[data-theme] app-pos .field-label,:root[data-theme] app-pos .sample-hint,:root[data-theme] app-pos .result-main strong,
+:root[data-theme] app-pos .confirmed-info>span,:root[data-theme] app-pos .product-meta,:root[data-theme] app-pos .cart-customer,
+:root[data-theme] app-recommendations p,:root[data-theme] app-recommendations td,:root[data-theme] app-recommendations th,
+:root[data-theme] app-login .login-intro,:root[data-theme] app-login .security-note{color:var(--muted-strong)}
+:root[data-theme] app-dashboard .table-scroll th,:root[data-theme] app-recommendations th{background:var(--surface-soft);color:var(--muted-strong)}
+:root[data-theme] app-dashboard td,:root[data-theme] app-recommendations td,:root[data-theme] app-pos .cart-heading,
+:root[data-theme] app-pos .cart-line,:root[data-theme] app-pos .cart-summary,:root[data-theme] app-pos .cart-meta,
+:root[data-theme] app-pos .customer-result,:root[data-theme] app-pos .identify-card{border-color:var(--line)}
+:root[data-theme] app-pos .search-control,:root[data-theme] app-pos .customer-result,:root[data-theme] app-pos .customer-results,
+:root[data-theme] app-pos .barcode-search,:root[data-theme] app-pos .cart-summary,:root[data-theme] app-pos .cart-meta,
+:root[data-theme] app-pos .candidate-confirm,:root[data-theme] app-pos .guest-checkout,
+:root[data-theme] app-recommendations .customer-picker select,:root[data-theme] app-recommendations .history-import-form input,
+:root[data-theme] app-recommendations .history-import-form select,:root[data-theme] app-recommendations .table-card th{
+  background:var(--surface-soft);color:var(--ink-soft);border-color:var(--line)
+}
+:root[data-theme] app-pos .identify-art{background:radial-gradient(ellipse at 30% 25%,#41614c 0%,#1b3a2f 50%,#102b21 100%)}
+:root[data-theme] app-pos .complete-sale,:root[data-theme] app-pos .confirm-button,:root[data-theme] app-pos .category-tabs button.active,
+:root[data-theme] app-dashboard .button-primary{background:var(--sidebar);border-color:var(--sidebar);color:#f5f8ef}
+:root[data-theme] app-pos .complete-sale:hover:not(:disabled),:root[data-theme] app-pos .confirm-button:hover,:root[data-theme] app-dashboard .button-primary:hover{background:#2e6046;color:#fff}
+:root[data-theme] app-pos .product-price b,:root[data-theme] app-pos .confirmed-check,:root[data-theme] app-pos .cart-avatar,
+:root[data-theme] app-recommendations .recommendation-count,:root[data-theme] app-recommendations .recommendation-basis li{background:var(--accent-soft);color:var(--accent-strong)}
+:root[data-theme] app-login .login-screen,:root[data-theme] app-login .form-panel{background:var(--canvas)}
+:root[data-theme] app-login .brand-panel{background:#112a24}
+:root[data-theme] app-login .login-brand-mark,:root[data-theme] app-login .mobile-brand i{background:var(--accent);color:#17372d}
+:root[data-theme] app-login .input-wrap,:root[data-theme] app-login .demo-access,:root[data-theme] app-login .credential-row,
+:root[data-theme] app-login .login-error{background:var(--surface-soft);border-color:var(--line)}
+:root[data-theme] app-login .input-wrap input,:root[data-theme] app-login .credential-row code,:root[data-theme] app-login .login-card form>label,
+:root[data-theme] app-login .password-label label,:root[data-theme] app-login .demo-access-heading strong{color:var(--ink-soft)}
+:root[data-theme] app-login .submit-login{background:var(--sidebar);color:#f5f8ef}
+:root[data-theme] app-login .submit-login:hover:not(:disabled){background:#2e6046;color:#fff}
+:root[data-theme] app-login .mobile-brand{color:var(--ink)}
+:root[data-theme] app-pos .modal-close{background:var(--surface-soft);color:var(--muted-strong)}
+:root[data-theme] app-recommendations .import-history-button,:root[data-theme] app-recommendations .history-import-actions button,
+:root[data-theme] app-recommendations .refresh-recommendations{border-color:var(--line-strong);background:var(--surface);color:var(--accent-strong)}
+:root[data-theme] app-recommendations .history-import-actions button{background:var(--sidebar);color:#f5f8ef}
+
+/* Extend the same theme to integrated lists, chat, notifications and calendars. */
+:root[data-theme] app-data-view .data-summary,:root[data-theme] app-data-view .list-card,:root[data-theme] app-data-view .customer-modal,
+:root[data-theme] app-data-view .assigned-card{background:var(--surface);border-color:var(--line);color:var(--ink)}
+:root[data-theme] app-data-view .list-toolbar,:root[data-theme] app-data-view th,:root[data-theme] app-data-view .list-footer,
+:root[data-theme] app-data-view .customer-field input,:root[data-theme] app-data-view .customer-field select,
+:root[data-theme] app-data-view .nutrition-fields,:root[data-theme] app-data-view .consent-field{background:var(--surface-soft);border-color:var(--line);color:var(--ink-soft)}
+:root[data-theme] app-data-view .data-heading h1,:root[data-theme] app-data-view .customer-modal h2,:root[data-theme] app-data-view .primary-cell strong{color:var(--ink)}
+:root[data-theme] app-data-view td,:root[data-theme] app-data-view .customer-modal-intro,:root[data-theme] app-data-view .customer-field,
+:root[data-theme] app-data-view .data-heading p,:root[data-theme] app-data-view .primary-cell small{color:var(--muted-strong)}
+:root[data-theme] app-chat .chat-layout,:root[data-theme] app-chat .chat-card,:root[data-theme] app-chat .history-panel,
+:root[data-theme] app-chat .assistant-status,:root[data-theme] app-chat .composer,:root[data-theme] app-chat .history-note,
+:root[data-theme] app-chat .history-item-active{background:var(--surface);border-color:var(--line);color:var(--ink)}
+:root[data-theme] app-chat .history-panel,:root[data-theme] app-chat .assistant-bubble,:root[data-theme] app-chat .suggestion-card{background:var(--surface-soft)}
+:root[data-theme] app-chat .chat-heading h1,:root[data-theme] app-chat .message-meta strong,:root[data-theme] app-chat .history-select strong,
+:root[data-theme] app-chat .assistant-identity strong,:root[data-theme] app-chat .suggestion-card strong{color:var(--ink)}
+:root[data-theme] app-chat .chat-heading p,:root[data-theme] app-chat .message-bubble,:root[data-theme] app-chat .history-select small,
+:root[data-theme] app-chat .assistant-identity span,:root[data-theme] app-chat .suggestion-card small{color:var(--muted-strong)}
+:root[data-theme] app-chat .composer-wrap{background:linear-gradient(180deg,#19261ff0,#19261f 24%)}
+:root[data-theme] app-chat .composer textarea{background:transparent;color:var(--ink)}
+:root[data-theme] app-chat .composer-tools button{background:var(--sidebar);color:#f5f8ef}
+:root[data-theme] app-notifications .notification-card,:root[data-theme] app-notifications .calendar-card,
+:root[data-theme] app-notifications .queue-panel,:root[data-theme] app-notifications .calendar-panel,
+:root[data-theme] app-notifications .campaign-modal,:root[data-theme] app-notifications .view-switch,
+:root[data-theme] app-notifications .notification-list{background:var(--surface);border-color:var(--line);color:var(--ink)}
+:root[data-theme] app-notifications .calendar-day,:root[data-theme] app-notifications .notification-row,:root[data-theme] app-notifications .campaign-row{border-color:var(--line)}
+:root[data-theme] app-notifications h1,:root[data-theme] app-notifications h2,:root[data-theme] app-notifications h3{color:var(--ink)}
+:root[data-theme] app-notifications p,:root[data-theme] app-notifications small,:root[data-theme] app-notifications time{color:var(--muted-strong)}
+:root[data-theme] app-notifications .primary-action,:root[data-theme] app-notifications .approve-action{color:#17372d}
+:root[data-theme='dark'] app-notifications .calendar-notice{border-color:var(--line-strong)}
+:root[data-theme='dark'] app-notifications .notice-mark{background:var(--accent-soft);color:var(--accent-strong)}
+:root[data-theme='dark'] app-notifications .calendar-notice strong{color:var(--accent-strong)}
+:root[data-theme='dark'] app-notifications .status-pending_approval{background:#4c3924;color:#f0c27b}
+:root[data-theme='dark'] app-notifications .status-scheduled,:root[data-theme='dark'] app-notifications .status-sent{background:#2c412f;color:#c3f288}
+:root[data-theme='dark'] app-notifications .status-sending{background:#293c31;color:#bddca1}
+:root[data-theme='dark'] app-notifications .status-failed{background:var(--danger-soft);color:var(--danger)}
+:root[data-theme='dark'] app-notifications .message-preview div{background:var(--surface-soft);color:var(--ink-soft)}
+:root[data-theme] app-recommendations .forecast-card,:root[data-theme] app-recommendations .history-import-card,
+:root[data-theme] app-recommendations .recommendations-card,:root[data-theme] app-recommendations .table-card{background:var(--surface);border-color:var(--line);color:var(--ink)}
+:root[data-theme] app-recommendations .forecast-page h1,:root[data-theme] app-recommendations h2,:root[data-theme] app-recommendations h3{color:var(--ink)}
+:root[data-theme] app-recommendations .recommendation,:root[data-theme] app-recommendations .month-column{border-color:var(--line)}
+
+/* Preserve the established, readable type scale across pages. */
+app-dashboard .page-heading p,app-dashboard .section-label-row p,app-dashboard .panel-heading p{font-size:13px}
+app-dashboard .metric-top,app-dashboard .metric-foot,app-dashboard .stock-product strong,app-dashboard .stock-level strong{font-size:12px}
+app-dashboard .stock-product span,app-dashboard .stock-level small,app-dashboard th,app-dashboard td{font-size:12px}
+app-dashboard .chart-y,app-dashboard .chart-x,app-dashboard .chart-foot,app-dashboard .panel-kicker{font-size:11px}
+app-pos .pos-heading p,app-pos .identify-content>p,app-pos .products-title p,app-pos .field-label,app-pos .sample-hint,
+app-pos .result-main strong,app-pos .result-main small,app-pos .candidate-confirm strong,app-pos .candidate-confirm span,
+app-pos .confirmed-info strong,app-pos .confirmed-info>span,app-pos .product-name,app-pos .product-meta,
+app-pos .cart-customer strong,app-pos .cart-customer small,app-pos .cart-summary>div,app-pos .payment-hint{font-size:13px}
+app-pos .search-control input,app-pos .barcode-search input,app-pos .quantity-stepper b,app-pos .cart-summary>div strong{font-size:14px}
+app-recommendations .forecast-heading p,app-recommendations .card-heading p,app-recommendations .segment-result span,
+app-recommendations .segment-result small,app-recommendations .recommendation p,app-recommendations td,
+app-recommendations .history-import-actions span,app-recommendations .history-import-form label{font-size:13px}
+app-recommendations .history-import-form input,app-recommendations .history-import-form select{font-size:14px}
+app-login .login-intro,app-login .login-card form>label,app-login .password-label label,app-login .security-note,
+app-login .demo-access-heading strong,app-login .credential-row{font-size:13px}
+app-login .input-wrap input{font-size:15px}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Ajustes do chat de painel único: respeita ambos os temas e o contraste da mensagem do utilizador. */
+:root[data-theme] app-chat .user-bubble{color:var(--user-bubble-ink)}
+:root[data-theme] app-chat .composer-wrap{background:var(--surface)}
+:root[data-theme] app-chat .history-item-active{background:var(--accent-soft)}

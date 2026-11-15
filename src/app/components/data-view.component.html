@@ -1,0 +1,855 @@
+<section class="data-page">
+  <div class="data-heading">
+    <div>
+      <div class="eyebrow">
+        <span class="eyebrow-line"></span> {{ config().eyebrow }}
+      </div>
+      <h1>{{ config().title }}</h1>
+      <p>{{ config().description }}</p>
+    </div>
+    <div class="heading-tools">
+      <span class="sample-mark"><i></i> ATUALIZADO</span
+      ><button class="add-button" type="button" (click)="handleAddAction()">
+        <svg><use href="#i-plus" /></svg>
+        {{
+          page() === "customers"
+            ? "Novo cliente"
+            : page() === "products"
+              ? "Novo produto"
+              : page() === "suppliers"
+                ? "Novo fornecedor"
+                : page() === "stock"
+                  ? "Registar movimento"
+                  : "Exportar lista"
+        }}
+      </button>
+    </div>
+  </div>
+  <div class="data-summary">
+    <span class="summary-icon"
+      ><svg>
+        <use
+          [attr.href]="
+            page() === 'customers'
+              ? '#i-users'
+              : page() === 'purchases'
+                ? '#i-receipt'
+                : page() === 'suppliers'
+                  ? '#i-truck'
+                  : page() === 'stock'
+                    ? '#i-chart'
+                    : '#i-box'
+          "
+        /></svg
+    ></span>
+    <div>
+      <strong
+        >{{ config().rows.length }}
+        <small>{{ config().countLabel }} carregados</small></strong
+      ><span>Dados da loja</span>
+    </div>
+    <div class="summary-end"><span class="summary-dot"></span> Atualizado</div>
+  </div>
+  <div class="list-card">
+    <div class="list-toolbar">
+      <div class="list-filters">
+        @for (option of filterOptions(); track option.value) {
+          <button
+            type="button"
+            [class.active]="filter() === option.value"
+            (click)="filter.set(option.value)"
+          >
+            {{ option.label }}
+            @if (option.value === "Todos") {
+              <span>{{ config().rows.length }}</span>
+            }
+          </button>
+        }
+      </div>
+      <div class="toolbar-right">
+        <label class="table-search"
+          ><svg><use href="#i-search" /></svg
+          ><input
+            [ngModel]="query()"
+            (ngModelChange)="query.set($event)"
+            placeholder="Pesquisar {{ config().title.toLowerCase() }}…"
+        /></label>
+      </div>
+    </div>
+    <div class="table-overflow">
+      <table>
+        <thead>
+          <tr>
+            <th>
+              {{
+                page() === "purchases"
+                  ? "REFERÊNCIA"
+                  : page() === "products" || page() === "stock"
+                    ? "PRODUTO"
+                    : page() === "suppliers"
+                      ? "FORNECEDOR"
+                      : "CLIENTE"
+              }}
+            </th>
+            @for (column of config().columns; track column) {
+              <th>{{ column.toUpperCase() }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of visibleRows(); track row.id) {
+            <tr>
+              <td>
+                <span class="primary-cell">
+                  @if (page() === "products") {
+                    <span class="product-photo-frame">
+                      @if (row.imageUrl) {
+                        <img
+                          class="product-thumbnail"
+                          [src]="row.imageUrl"
+                          [alt]="'Fotografia de ' + row.title"
+                          loading="lazy"
+                          (error)="onProductImageError($event)"
+                        />
+                        <i class="row-product-icon image-fallback" [class]="'tone-' + row.tone" [hidden]>{{ row.icon || "▧" }}</i>
+                      } @else {
+                        <i
+                          class="row-product-icon"
+                          [class]="'tone-' + row.tone"
+                          >{{ row.icon || "▧" }}</i
+                        >
+                      }
+                    </span>
+                  } @else if (row.icon) {
+                    <i class="row-product-icon" [class]="'tone-' + row.tone">{{
+                      row.icon
+                    }}</i>
+                  } @else {
+                    <i class="row-avatar">{{ row.title.charAt(0) }}</i>
+                  }
+                  <span
+                    ><strong>{{ row.title }}</strong
+                    ><small>{{ row.subtitle }}</small>
+                  </span></span
+                >
+              </td>
+              @for (cell of row.cells; track $index) {
+                <td
+                  [class.cell-strong]="$index === 0 && page() === 'customers'"
+                >
+                  {{ cell }}
+                </td>
+              }
+              <td>
+                <span class="row-status" [class]="'badge-' + row.badgeTone"
+                  ><i></i>{{ row.badge }}</span
+                >
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td [attr.colspan]="config().columns.length + 2">
+                <div class="empty-state">
+                  <span
+                    ><svg><use href="#i-search" /></svg></span
+                  ><strong>Nenhum resultado encontrado</strong
+                  ><small>Tente outra pesquisa ou adicione um registo.</small>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="list-footer">
+      <span
+        >A mostrar <strong>{{ visibleRows().length }}</strong> de
+        <strong>{{ config().rows.length }}</strong>
+        {{ config().countLabel }}</span
+      >
+      <div>
+        <button type="button" disabled>‹ Anterior</button
+        ><span class="page-indicator">1</span
+        ><button type="button" disabled>Seguinte ›</button>
+      </div>
+    </div>
+  </div>
+  <div class="data-note">
+    <svg><use href="#i-spark" /></svg
+    ><span
+      >Esta lista mostra os registos da loja. As alterações ficam guardadas
+      automaticamente.</span
+    >
+  </div>
+  @if (page() === "customers" && customerFormOpen()) {
+    <div class="customer-modal-backdrop">
+      <section
+        class="customer-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="customerModalTitle"
+      >
+        <button
+          class="customer-modal-close"
+          type="button"
+          (click)="closeCustomerForm()"
+          aria-label="Fechar"
+        >
+          <svg><use href="#i-close" /></svg>
+        </button>
+        @if (registeredCustomer()) {
+          <div class="registration-complete">
+            <span class="registration-check"
+              ><svg><use href="#i-check" /></svg></span
+            ><span class="form-kicker">PERFIL ASSOCIADO</span>
+            <h2 id="customerModalTitle">
+              Cartão pronto para {{ registeredCustomer()!.name.split(" ")[0] }}
+            </h2>
+            <p>
+              Cliente registado e cartão atribuído. Já pode encontrá-lo no
+              caixa.
+            </p>
+            <div class="assigned-card">
+              <span
+                ><svg><use href="#i-card" /></svg> CARTÃO DE CLIENTE</span
+              ><strong>{{ registeredCustomer()!.cardId }}</strong
+              ><small>ID de cliente: {{ registeredCustomer()!.id }}</small>
+            </div>
+            <div class="registration-actions">
+              <button
+                class="secondary-action"
+                type="button"
+                (click)="registerAnother()"
+              >
+                Cadastrar outro</button
+              ><button
+                class="save-customer"
+                type="button"
+                (click)="closeCustomerForm()"
+              >
+                Voltar à lista <svg><use href="#i-arrow-right" /></svg>
+              </button>
+            </div>
+          </div>
+        } @else {
+          <span class="form-kicker">NOVO PERFIL DE FIDELIDADE</span>
+          <h2 id="customerModalTitle">Cadastrar cliente</h2>
+          <p class="customer-modal-intro">
+            Preencha os dados básicos. Será atribuído um cartão único ao guardar
+            o perfil.
+          </p>
+          <form
+            #newCustomerForm="ngForm"
+            (ngSubmit)="registerCustomer()"
+            novalidate
+          >
+            <label class="customer-field" for="newCustomerName"
+              >Nome completo<input
+                id="newCustomerName"
+                name="newCustomerName"
+                type="text"
+                [(ngModel)]="draft.name"
+                required
+                minlength="2"
+                autocomplete="name"
+                placeholder="Ex.: Ana Martins"
+            /></label>
+            <label class="customer-field" for="newCustomerEmail"
+              >Email<input
+                id="newCustomerEmail"
+                name="newCustomerEmail"
+                type="email"
+                [(ngModel)]="draft.email"
+                required
+                autocomplete="email"
+                placeholder="nome@email.com"
+            /></label>
+            <label class="customer-field" for="newCustomerPhone"
+              >Telefone<input
+                id="newCustomerPhone"
+                name="newCustomerPhone"
+                type="tel"
+                [(ngModel)]="draft.phone"
+                required
+                pattern="^[+]?[0-9][0-9 ().-]{7,}$"
+                autocomplete="tel"
+                placeholder="+00 000 000 000"
+            /></label>
+            <label class="consent-field"
+              ><input
+                name="marketingOptIn"
+                type="checkbox"
+                [(ngModel)]="draft.marketingOptIn"
+              /><span
+                ><strong>Autorizo receber emails de marketing</strong
+                ><small
+                  >Opcional. Sem esta autorização, o cliente não recebe
+                  campanhas comerciais.</small
+                ></span
+              ></label
+            >
+            @if (
+              customerError() ||
+              (newCustomerForm.submitted && !newCustomerForm.valid)
+            ) {
+              <p class="form-validation" role="alert">
+                {{
+                  customerError() ||
+                    "Verifique o nome, o email e o telefone antes de continuar."
+                }}
+              </p>
+            }
+            <div class="card-association-hint">
+              <span
+                ><svg><use href="#i-spark" /></svg
+              ></span>
+              <p>
+                <strong>Cartão gerado automaticamente</strong
+                ><small>Será atribuído um código único ao guardar.</small>
+              </p>
+            </div>
+            <div class="registration-actions">
+              <button
+                class="secondary-action"
+                type="button"
+                (click)="closeCustomerForm()"
+              >
+                Cancelar</button
+              ><button
+                class="save-customer"
+                type="submit"
+                [disabled]="customerSubmitting()"
+              >
+                {{
+                  customerSubmitting()
+                    ? "A guardar…"
+                    : "Guardar e associar cartão"
+                }}
+                <svg><use href="#i-arrow-right" /></svg>
+              </button>
+            </div>
+          </form>
+        }
+      </section>
+    </div>
+  }
+  @if (page() === "products" && productFormOpen()) {
+    <div class="customer-modal-backdrop">
+      <section
+        class="customer-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="productModalTitle"
+      >
+        <button
+          class="customer-modal-close"
+          type="button"
+          (click)="closeProductForm()"
+          aria-label="Fechar"
+        >
+          <svg><use href="#i-close" /></svg>
+        </button>
+        @if (registeredProduct()) {
+          <div class="registration-complete">
+            <span class="registration-check"
+              ><svg><use href="#i-check" /></svg></span
+            ><span class="form-kicker">PRODUTO CRIADO</span>
+            <h2 id="productModalTitle">
+              {{ registeredProduct()!.name }} já está no catálogo
+            </h2>
+            <p>
+              Produto registado com o stock inicial e o código de barras. Já
+              pode usá-lo no caixa.
+            </p>
+            <div class="assigned-card">
+              <span>REFERÊNCIA · PREÇO</span
+              ><strong>{{ registeredProduct()!.id }}</strong
+              ><small
+                >{{ money(registeredProduct()!.price) }} ·
+                {{ registeredProduct()!.unit }} · código
+                {{ barcodeFor(registeredProduct()!.id) }}</small
+              >
+            </div>
+            <div class="registration-actions">
+              <button
+                class="secondary-action"
+                type="button"
+                (click)="openProductForm()"
+              >
+                Cadastrar outro</button
+              ><button
+                class="save-customer"
+                type="button"
+                (click)="closeProductForm()"
+              >
+                Voltar ao catálogo <svg><use href="#i-arrow-right" /></svg>
+              </button>
+            </div>
+          </div>
+        } @else {
+          <span class="form-kicker">NOVO ITEM DE INVENTÁRIO</span>
+          <h2 id="productModalTitle">Cadastrar produto</h2>
+          <p class="customer-modal-intro">
+            Defina preço em kwanzas e o nível inicial para previsão e caixa.
+          </p>
+          <form
+            #newProductForm="ngForm"
+            (ngSubmit)="registerProduct()"
+            novalidate
+          >
+            <label class="customer-field" for="productName"
+              >Nome do produto<input
+                id="productName"
+                name="productName"
+                type="text"
+                [(ngModel)]="productDraft.name"
+                required
+                minlength="2"
+                placeholder="Ex.: Feijão manteiga"
+            /></label>
+            <label class="customer-field" for="productCategory"
+              >Categoria<select
+                id="productCategory"
+                name="productCategory"
+                [(ngModel)]="productDraft.category"
+                required
+              >
+                <option value="" disabled>Selecione uma categoria</option>
+                @for (category of catalog.categories(); track category) {
+                  <option [value]="category">{{ category }}</option>
+                }
+              </select></label
+            >
+            <div class="product-form-grid">
+              <label class="customer-field" for="productPrice"
+                >Preço (Kz)<input
+                  id="productPrice"
+                  name="productPrice"
+                  type="number"
+                  [(ngModel)]="productDraft.price"
+                  min="1"
+                  step="1"
+                  required /></label
+              ><label class="customer-field" for="productUnit"
+                >Unidade<input
+                  id="productUnit"
+                  name="productUnit"
+                  type="text"
+                  [(ngModel)]="productDraft.unit"
+                  required
+                  placeholder="un, kg, L…" /></label
+              ><label class="customer-field" for="productOnHand"
+                >Stock inicial<input
+                  id="productOnHand"
+                  name="productOnHand"
+                  type="number"
+                  [(ngModel)]="productDraft.onHand"
+                  min="0"
+                  step="1"
+                  required /></label
+              ><label class="customer-field" for="productMinimum"
+                >Stock mínimo<input
+                  id="productMinimum"
+                  name="productMinimum"
+                  type="number"
+                  [(ngModel)]="productDraft.minimum"
+                  min="0"
+                  step="1"
+                  required
+              /></label>
+            </div>
+            <label class="customer-field" for="productImageUrl"
+              >URL da imagem <small>Opcional · endereço HTTP ou HTTPS</small><input
+                id="productImageUrl"
+                name="productImageUrl"
+                type="url"
+                [(ngModel)]="productDraft.imageUrl"
+                pattern="https?://.+"
+                placeholder="https://exemplo.com/imagem.jpg"
+              /></label>
+            <fieldset class="nutrition-fields">
+                <legend>
+                  Informação nutricional
+                  <small
+                  >Opcional; os valores só serão usados em sugestões após confirmação explícita.</small
+                  >
+                </legend>
+              <label class="customer-field" for="nutritionSource"
+                >Fonte consultada<input
+                  id="nutritionSource"
+                  name="nutritionSource"
+                  type="text"
+                  [(ngModel)]="productDraft.nutritionSource"
+                  placeholder="Ex.: rótulo do fabricante"
+              /></label>
+              <label class="consent-field"
+                ><input
+                  name="nutritionVerified"
+                  type="checkbox"
+                  [(ngModel)]="productDraft.nutritionVerified"
+                /><span
+                  ><strong>Confirmei os valores nesta fonte</strong
+                  ><small>Necessário para incluir nutrição em recomendações.</small></span
+                ></label
+              >
+              <label class="customer-field" for="nutritionServingSize"
+                >Porção<input
+                  id="nutritionServingSize"
+                  name="nutritionServingSize"
+                  type="text"
+                  [(ngModel)]="productDraft.nutritionServingSize"
+                  placeholder="Ex.: 100 g"
+              /></label>
+              <div class="product-form-grid">
+                <label class="customer-field" for="nutritionEnergy"
+                  >Energia (kcal)<input
+                    id="nutritionEnergy"
+                    name="nutritionEnergy"
+                    type="number"
+                    [(ngModel)]="productDraft.nutritionEnergyKcal"
+                    min="0"
+                    step="any" /></label
+                ><label class="customer-field" for="nutritionProtein"
+                  >Proteínas (g)<input
+                    id="nutritionProtein"
+                    name="nutritionProtein"
+                    type="number"
+                    [(ngModel)]="productDraft.nutritionProteinG"
+                    min="0"
+                    step="any" /></label
+                ><label class="customer-field" for="nutritionCarbs"
+                  >Hidratos de carbono (g)<input
+                    id="nutritionCarbs"
+                    name="nutritionCarbs"
+                    type="number"
+                    [(ngModel)]="productDraft.nutritionCarbsG"
+                    min="0"
+                    step="any" /></label
+                ><label class="customer-field" for="nutritionFat"
+                  >Gordura (g)<input
+                    id="nutritionFat"
+                    name="nutritionFat"
+                    type="number"
+                    [(ngModel)]="productDraft.nutritionFatG"
+                    min="0"
+                    step="any" /></label
+                ><label class="customer-field" for="nutritionFiber"
+                  >Fibra (g)<input
+                    id="nutritionFiber"
+                    name="nutritionFiber"
+                    type="number"
+                    [(ngModel)]="productDraft.nutritionFiberG"
+                    min="0"
+                    step="any"
+                /></label>
+              </div>
+            </fieldset>
+            <label class="customer-field" for="productBarcode"
+              >Código de barras
+              <small>Opcional — gerado automaticamente se ficar vazio</small
+              ><input
+                id="productBarcode"
+                name="productBarcode"
+                type="text"
+                [(ngModel)]="productDraft.barcode"
+                placeholder="EAN / código interno"
+            /></label>
+            @if (
+              productError() ||
+              (newProductForm.submitted && !newProductForm.valid)
+            ) {
+              <p class="form-validation" role="alert">
+                {{
+                  productError() ||
+                    "Verifique os campos obrigatórios antes de continuar."
+                }}
+              </p>
+            }
+            <div class="registration-actions">
+              <button
+                class="secondary-action"
+                type="button"
+                (click)="closeProductForm()"
+              >
+                Cancelar</button
+              ><button
+                class="save-customer"
+                type="submit"
+                [disabled]="productSubmitting()"
+              >
+                {{ productSubmitting() ? "A guardar…" : "Guardar produto" }}
+                <svg><use href="#i-arrow-right" /></svg>
+              </button>
+            </div>
+          </form>
+        }
+      </section>
+    </div>
+  }
+  @if (page() === "suppliers" && supplierFormOpen()) {
+    <div class="customer-modal-backdrop">
+      <section
+        class="customer-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="supplierModalTitle"
+      >
+        <button
+          class="customer-modal-close"
+          type="button"
+          (click)="closeSupplierForm()"
+          aria-label="Fechar"
+        >
+          <svg><use href="#i-close" /></svg>
+        </button>
+        @if (registeredSupplier()) {
+          <div class="registration-complete">
+            <span class="registration-check"
+              ><svg><use href="#i-check" /></svg></span
+            ><span class="form-kicker">FORNECEDOR REGISTADO</span>
+            <h2 id="supplierModalTitle">{{ registeredSupplier()!.name }}</h2>
+            <p>Fornecedor registado com sucesso.</p>
+            <div class="assigned-card">
+              <span>CÓDIGO · PRAZO DE ENTREGA</span
+              ><strong>{{ registeredSupplier()!.id }}</strong
+              ><small
+                >{{ registeredSupplier()!.leadTime }} dias ·
+                {{ registeredSupplier()!.email }}</small
+              >
+            </div>
+            <div class="registration-actions">
+              <button
+                class="secondary-action"
+                type="button"
+                (click)="openSupplierForm()"
+              >
+                Registar outro</button
+              ><button
+                class="save-customer"
+                type="button"
+                (click)="closeSupplierForm()"
+              >
+                Voltar à lista
+              </button>
+            </div>
+          </div>
+        } @else {
+          <span class="form-kicker">NOVO PARCEIRO</span>
+          <h2 id="supplierModalTitle">Registar fornecedor</h2>
+          <p class="customer-modal-intro">Preencha os dados do fornecedor.</p>
+          <form
+            (ngSubmit)="registerSupplier()"
+            #newSupplierForm="ngForm"
+            novalidate
+          >
+            <label class="customer-field" for="supplierName"
+              >Nome<input
+                id="supplierName"
+                name="supplierName"
+                [(ngModel)]="supplierDraft.name"
+                required
+                minlength="2"
+            /></label>
+            <label class="customer-field" for="supplierCategory"
+              >Categoria<input
+                id="supplierCategory"
+                name="supplierCategory"
+                [(ngModel)]="supplierDraft.category"
+                required
+            /></label>
+            <label class="customer-field" for="supplierContact"
+              >Contacto<input
+                id="supplierContact"
+                name="supplierContact"
+                [(ngModel)]="supplierDraft.contact"
+                required
+            /></label>
+            <label class="customer-field" for="supplierEmail"
+              >Email<input
+                id="supplierEmail"
+                name="supplierEmail"
+                type="email"
+                [(ngModel)]="supplierDraft.email"
+                required
+            /></label>
+            <label class="customer-field" for="supplierLeadTime"
+              >Prazo de entrega (dias)<input
+                id="supplierLeadTime"
+                name="supplierLeadTime"
+                type="number"
+                min="1"
+                [(ngModel)]="supplierDraft.leadTime"
+                required
+            /></label>
+            @if (supplierError()) {
+              <p class="form-validation" role="alert">{{ supplierError() }}</p>
+            }
+            <div class="registration-actions">
+              <button
+                class="secondary-action"
+                type="button"
+                (click)="closeSupplierForm()"
+              >
+                Cancelar</button
+              ><button
+                class="save-customer"
+                type="submit"
+                [disabled]="!newSupplierForm.valid || supplierSubmitting()"
+              >
+                {{ supplierSubmitting() ? "A guardar…" : "Guardar fornecedor" }}
+              </button>
+            </div>
+          </form>
+        }
+      </section>
+    </div>
+  }
+  @if (page() === "stock" && movementFormOpen()) {
+    <div class="customer-modal-backdrop">
+      <section
+        class="customer-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="movementModalTitle"
+      >
+        <button
+          class="customer-modal-close"
+          type="button"
+          (click)="closeMovementForm()"
+          aria-label="Fechar"
+        >
+          <svg><use href="#i-close" /></svg>
+        </button>
+        @if (registeredMovement()) {
+          <div class="registration-complete">
+            <span class="registration-check"
+              ><svg><use href="#i-check" /></svg></span
+            ><span class="form-kicker">MOVIMENTO REGISTADO</span>
+            <h2 id="movementModalTitle">
+              {{ registeredMovement()!.type }} guardada
+            </h2>
+            <p>O stock foi atualizado e o movimento ficou registado.</p>
+            <div class="assigned-card">
+              <span>REFERÊNCIA · QUANTIDADE</span
+              ><strong>{{ registeredMovement()!.id }}</strong
+              ><small
+                >{{ registeredMovement()!.productId }} ·
+                {{ registeredMovement()!.quantity }} unidades</small
+              >
+            </div>
+            <div class="registration-actions">
+              <button
+                class="secondary-action"
+                type="button"
+                (click)="openMovementForm()"
+              >
+                Registar outro</button
+              ><button
+                class="save-customer"
+                type="button"
+                (click)="closeMovementForm()"
+              >
+                Voltar ao stock
+              </button>
+            </div>
+          </div>
+        } @else {
+          <span class="form-kicker">INVENTÁRIO · AUDITORIA</span>
+          <h2 id="movementModalTitle">Registar movimento</h2>
+          <p class="customer-modal-intro">
+            O stock será atualizado após confirmar este movimento.
+          </p>
+          <form
+            (ngSubmit)="registerMovement()"
+            #movementForm="ngForm"
+            novalidate
+          >
+            <label class="customer-field" for="movementProduct"
+              >Produto<select
+                id="movementProduct"
+                name="movementProduct"
+                [(ngModel)]="movementDraft.productId"
+                required
+              >
+                <option value="" disabled>Selecione um produto</option>
+                @for (product of catalog.products(); track product.id) {
+                  <option [value]="product.id">
+                    {{ product.name }} · {{ product.id }}
+                  </option>
+                }
+              </select></label
+            >
+            <label class="customer-field" for="movementType"
+              >Tipo<select
+                id="movementType"
+                name="movementType"
+                [(ngModel)]="movementDraft.type"
+                required
+              >
+                @for (type of movementTypes; track type) {
+                  <option [value]="type">{{ type }}</option>
+                }
+              </select></label
+            >
+            <div class="product-form-grid">
+              <label class="customer-field" for="movementQuantity"
+                >Quantidade<input
+                  id="movementQuantity"
+                  name="movementQuantity"
+                  type="number"
+                  min="1"
+                  step="1"
+                  [(ngModel)]="movementDraft.quantity"
+                  required /></label
+              ><label class="customer-field" for="movementDate"
+                >Data<input
+                  id="movementDate"
+                  name="movementDate"
+                  type="date"
+                  [(ngModel)]="movementDraft.date"
+                  required
+              /></label>
+            </div>
+            <label class="customer-field" for="movementSupplier"
+              >Fornecedor (opcional)<input
+                id="movementSupplier"
+                name="movementSupplier"
+                [(ngModel)]="movementDraft.supplier"
+            /></label>
+            <label class="customer-field" for="movementReason"
+              >Motivo (opcional)<input
+                id="movementReason"
+                name="movementReason"
+                [(ngModel)]="movementDraft.reason"
+                placeholder="Ex.: devolução de cliente / ao fornecedor"
+            /></label>
+            @if (movementError()) {
+              <p class="form-validation" role="alert">{{ movementError() }}</p>
+            }
+            <div class="registration-actions">
+              <button
+                class="secondary-action"
+                type="button"
+                (click)="closeMovementForm()"
+              >
+                Cancelar</button
+              ><button
+                class="save-customer"
+                type="submit"
+                [disabled]="
+                  !movementForm.valid ||
+                  movementSubmitting() ||
+                  !catalog.products().length
+                "
+              >
+                {{
+                  movementSubmitting() ? "A registar…" : "Registar movimento"
+                }}
+              </button>
+            </div>
+          </form>
+        }
+      </section>
+    </div>
+  }
+</section>

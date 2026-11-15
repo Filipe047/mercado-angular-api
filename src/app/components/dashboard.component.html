@@ -1,0 +1,49 @@
+<section class="dash-page">
+  <div class="page-heading">
+    <div><div class="eyebrow"><span class="eyebrow-line"></span> {{ todayLabel }}</div><h1>{{ greeting }}, {{ admin()?.name ?? 'Gestor' }} <span class="wave">✳</span></h1><p>Aqui encontra o resumo da atividade da sua loja.</p></div>
+    <div class="heading-actions"><button class="button button-quiet" type="button" (click)="open('recommendations')"><svg><use href="#i-chart"/></svg> Ver previsões</button><button class="button button-quiet" type="button" (click)="open('purchases')"><svg><use href="#i-clock"/></svg> Histórico de compras</button><button class="button button-primary" type="button" (click)="open('pos')"><svg><use href="#i-register"/></svg> Abrir caixa</button></div>
+  </div>
+
+  <div class="demo-banner"><div class="banner-icon"><svg><use href="#i-check"/></svg></div><div class="banner-copy"><strong>A sua loja, num relance</strong><span>Consulte as vendas, os clientes e os produtos que fazem parte da atividade da loja.</span></div><button type="button" (click)="open('chat')">Consultar a assistente <svg><use href="#i-arrow-right"/></svg></button></div>
+
+  <div class="section-label-row"><div><h2>O pulso da loja</h2><p>Resumo da atividade da loja.</p></div><span class="period-select">Últimos 7 dias</span></div>
+  <div class="metric-grid">
+    <article class="metric-card sales-card"><div class="metric-top"><span>Vendas registadas</span><span class="metric-icon leaf"><svg><use href="#i-receipt"/></svg></span></div><div class="metric-number">{{ money(totalSales()) }}</div><div class="metric-foot"><span class="trend positive">VENDAS</span><span>Acumulado na loja</span></div></article>
+    <article class="metric-card"><div class="metric-top"><span>Compras hoje</span><span class="metric-icon lavender"><svg><use href="#i-card"/></svg></span></div><div class="metric-number">{{ purchasesToday() }}</div><div class="metric-foot"><span class="trend positive">HOJE</span><span>Vendas registadas hoje</span></div></article>
+    <article class="metric-card"><div class="metric-top"><span>Clientes registados</span><span class="metric-icon peach"><svg><use href="#i-users"/></svg></span></div><div class="metric-number">{{ (summary()?.registeredCustomers ?? 0).toString().padStart(2, '0') }}</div><div class="metric-foot"><span class="trend positive">ATIVOS</span><span>Perfis disponíveis</span></div></article>
+    <article class="metric-card"><div class="metric-top"><span>Produtos a repor</span><span class="metric-icon yellow"><svg><use href="#i-box"/></svg></span></div><div class="metric-number">{{ (summary()?.productsToRestock ?? 0).toString().padStart(2, '0') }}</div><div class="metric-foot"><span class="trend caution">Stock</span><span>Abaixo do mínimo</span></div></article>
+  </div>
+
+  <div class="content-grid">
+    <section class="panel sales-panel">
+      <div class="panel-heading"><div><div class="panel-kicker">VENDAS REAIS</div><h3>Vendas dos últimos 7 dias</h3><p>Total das compras registadas.</p></div><button class="icon-more" type="button" aria-label="Ver compras" (click)="open('purchases')">•••</button></div>
+      <div class="chart-key"><span class="key-dot"></span> Total dos 7 dias <span class="chart-value">{{ money(weekTotal()) }}</span></div>
+      <div class="daily-sales-chart" role="img" aria-label="Total de vendas por dia nos últimos sete dias">
+        @for (day of dailySales(); track day.date) {
+          <div class="daily-sale-column"><strong>{{ day.total ? money(day.total) : '—' }}</strong><span class="daily-sale-track"><i [style.height.%]="barHeight(day.total)"></i></span><small>{{ day.label }}</small></div>
+        }
+      </div>
+      <div class="chart-foot"><span><i class="chart-foot-dot"></i> Dias sem registos aparecem sem valor</span><button type="button" (click)="open('purchases')">Ver compras <svg><use href="#i-arrow-right"/></svg></button></div>
+    </section>
+
+    <section class="panel stock-panel">
+      <div class="panel-heading"><div><div class="panel-kicker">INVENTÁRIO</div><h3>Stock a acompanhar</h3><p>Produtos no limite ou abaixo dele.</p></div><button class="text-arrow" type="button" (click)="open('stock')">Ver tudo <svg><use href="#i-arrow-right"/></svg></button></div>
+      <div class="stock-list">
+        @for (item of stockAlerts(); track item.productId) {
+          <div class="stock-row"><span class="product-token" [class]="'tone-' + item.product.tone">{{ item.product.icon }}</span><div class="stock-product"><strong>{{ item.product.name }}</strong><span>mínimo {{ item.minimum }} {{ item.unit }}</span></div><div class="stock-level"><strong>{{ item.onHand }} <small>{{ item.unit }}</small></strong><span class="level-track"><i [style.width.%]="stockPercent(item.onHand, item.minimum)" [class.critical]="item.onHand < item.minimum * .65"></i></span></div></div>
+        } @empty { <p class="dashboard-empty">Não há produtos abaixo do stock mínimo.</p> }
+      </div>
+      <button class="stock-cta" type="button" (click)="open('stock')"><span>Ver lista de stock</span><svg><use href="#i-arrow-right"/></svg></button>
+    </section>
+
+    <section class="panel recent-panel">
+      <div class="panel-heading"><div><div class="panel-kicker">PONTO DE VENDA</div><h3>Compras recentes</h3><p>As compras mais recentes da sua loja.</p></div><button class="text-arrow" type="button" (click)="open('purchases')">Ver compras <svg><use href="#i-arrow-right"/></svg></button></div>
+      <div class="table-scroll"><table><thead><tr><th>CLIENTE</th><th>REFERÊNCIA</th><th>HORA</th><th>TOTAL</th><th>ESTADO</th></tr></thead><tbody>
+        @for (purchase of purchases(); track purchase.id) {
+          <tr><td><span class="table-customer"><i>{{ customerInitial(purchase.customerId) }}</i><strong>{{ customerName(purchase.customerId) }}</strong></span></td><td class="muted-cell">{{ purchase.id }}</td><td class="muted-cell">{{ purchase.time }}</td><td class="amount-cell">{{ money(purchase.total) }}</td><td><span class="status status-green">{{ purchase.status }}</span></td></tr>
+        } @empty { <tr><td colspan="5" class="dashboard-empty">Ainda não há compras registadas.</td></tr> }
+      </tbody></table></div>
+      <button class="recent-bottom" type="button" (click)="open('pos')"><span class="recent-bottom-icon"><svg><use href="#i-register"/></svg></span><span><strong>Pronto para atender?</strong><small>Registe uma nova venda</small></span><svg class="recent-arrow"><use href="#i-arrow-right"/></svg></button>
+    </section>
+  </div>
+</section>

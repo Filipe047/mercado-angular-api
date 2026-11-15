@@ -1,0 +1,20 @@
+<main class="login-screen">
+  <section class="brand-panel">
+    <a class="login-brand" href="/" aria-label="Mercado"><span class="login-brand-mark"><svg><use href="#i-box"/></svg></span><span><strong>mercado</strong><small>GESTÃO DE LOJA</small></span></a>
+    <div class="brand-message"><span class="brand-eyebrow"><i></i> A GESTÃO DA LOJA, NUM SÓ LUGAR</span><h1>Mais perto dos clientes.<br><em>Mais claro para decidir.</em></h1><p>Uma visão simples de quem compra, do que vende e do que precisa de reposição.</p><div class="store-art" aria-hidden="true"><div class="art-orbit orbit-a"></div><div class="art-orbit orbit-b"></div><div class="art-shelf shelf-back"><i></i><i></i><i></i><i></i><i></i></div><div class="art-shelf shelf-front"><span>m</span><b>clientes</b><b>vendas</b><b>stock</b><i></i></div><div class="art-leaf">✳</div></div></div>
+    <div class="brand-footer"><span>PAINEL DE OPERAÇÕES</span><span>ACESSO PROTEGIDO <i></i></span></div>
+  </section>
+
+  <section class="form-panel"><div class="form-top"><span class="mobile-brand"><i>m</i> mercado</span><span class="secure-indicator"><svg><use href="#i-check"/></svg> ACESSO ADMINISTRATIVO</span></div>
+    <div class="login-card"><span class="form-kicker">ACESSO À LOJA</span><h2>Entrar na sua loja</h2><p class="login-intro">Entre com o email e a senha da sua conta de administrador.</p>
+      <form (ngSubmit)="login()" #loginForm="ngForm" novalidate>
+        <label for="adminEmail">Email do administrador</label><div class="input-wrap"><svg><use href="#i-mail"/></svg><input id="adminEmail" name="adminEmail" type="email" [(ngModel)]="email" required autocomplete="username" placeholder="nome@loja.ao"></div>
+        <div class="password-label"><label for="adminPassword">Senha</label><span>PROTEGIDA</span></div><div class="input-wrap"><svg><use href="#i-card"/></svg><input id="adminPassword" name="adminPassword" [type]="showPassword ? 'text' : 'password'" [(ngModel)]="password" required autocomplete="current-password" placeholder="Digite a senha"><button class="toggle-password" type="button" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Ocultar senha' : 'Mostrar senha'"><svg><use [attr.href]="showPassword ? '#i-eye-off' : '#i-eye'"/></svg></button></div>
+        @if (errorMessage) { <div class="login-error" role="alert"><svg><use href="#i-close"/></svg>{{ errorMessage }}</div> }
+        <button class="submit-login" type="submit" [disabled]="!loginForm.valid || isSubmitting()">{{ isSubmitting() ? 'A autenticar…' : 'Entrar no painel' }} <svg><use href="#i-arrow-right"/></svg></button>
+      </form>
+      <div class="security-note"><svg><use href="#i-lock"/></svg><span>O seu acesso está protegido. Por segurança, esta sessão termina quando sair da aplicação.</span></div>
+    </div>
+    <div class="form-footer"><span>© 2026 Mercado Central</span><span>Privacidade <i>·</i> Ajuda</span></div>
+  </section>
+</main>

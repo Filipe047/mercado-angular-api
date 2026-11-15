@@ -1,0 +1,62 @@
+<section class="pos-page">
+  <div class="pos-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> PONTO DE VENDA · MERCADO</div><h1>Caixa</h1><p>Associe um cliente ou registe a venda sem identificar o comprador.</p></div><div class="pos-state"><span class="pulse"></span> CAIXA 01 <i></i> ABERTA</div></div>
+  <div class="pos-demo-callout"><span class="callout-symbol">✓</span><div><strong>As compras ficam registadas na loja.</strong><span>O stock e o total são confirmados automaticamente.</span></div></div>
+
+  @if (!saleStarted()) {
+    <div class="identify-stage">
+      <div class="stage-progress"><span class="step active"><i>1</i> Identificar cliente</span><b></b><span class="step"><i>2</i> Adicionar produtos</span><b></b><span class="step"><i>3</i> Confirmar compra</span></div>
+      <div class="identify-card">
+        <div class="identify-art"><div class="card-orbit orbit-one"></div><div class="card-orbit orbit-two"></div><div class="membership-card"><div class="mini-brand"><span class="mini-brand-mark">m</span> mercado <span class="card-chip"></span></div><span class="membership-label">CARTÃO DE CLIENTE</span><strong>Cartão de fidelidade</strong><div class="card-bottom"><span>FIDELIDADE</span><span>CLIENTE REGISTADO</span></div></div><div class="scan-glow"><svg><use href="#i-scan"/></svg></div></div>
+        <div class="identify-content"><span class="step-label">PASSO 01 / 03</span><h2>Vamos encontrar o cliente</h2><p>Leia o cartão ou pesquise pelo ID, nome, telefone ou email associado.</p>
+          <label class="field-label" for="customerSearch">Pesquisar cliente</label><div class="search-control"><svg><use href="#i-search"/></svg><input id="customerSearch" [ngModel]="search()" (ngModelChange)="search.set($event)" placeholder="Nome, cartão, telefone ou email" (keydown.enter)="searchResults().length && chooseCustomer(searchResults()[0])"><kbd>↵</kbd></div>
+          
+          @if (search().trim()) {
+            <div class="customer-results">
+              @for (result of searchResults(); track result.id) {
+                <button type="button" class="customer-result" [class.selected]="candidate()?.id === result.id" (click)="chooseCustomer(result)"><span class="customer-avatar">{{ initials(result.name) }}</span><span class="result-main"><strong>{{ result.name }}</strong><small>{{ result.cardId }} <i>·</i> {{ result.phone }}</small></span><svg class="result-check"><use href="#i-check"/></svg></button>
+              } @empty { <div class="no-results">Não encontrámos este cliente.</div> }
+            </div>
+          }
+          @if (candidate()) { <div class="candidate-confirm"><div><strong>{{ candidate()!.name }}</strong><span>{{ candidate()!.email }}</span></div><button class="confirm-button" type="button" (click)="confirmCustomer()"><svg><use href="#i-check"/></svg> Confirmar cliente</button></div> }
+          <div class="guest-checkout"><span>Sem cartão de fidelidade?</span><button type="button" (click)="startGuestSale()">Continuar como cliente avulso <svg><use href="#i-arrow-right"/></svg></button></div>
+        </div>
+      </div>
+      <div class="privacy-note"><svg><use href="#i-card"/></svg><span>Na operação real, o cartão associa a compra ao cadastro existente. A pesquisa é feita entre os clientes registados na loja.</span></div>
+    </div>
+  } @else {
+    <div class="sale-workspace">
+      <div class="products-area">
+        <div class="customer-confirmed">@if (customer()) { <div class="confirmed-check"><svg><use href="#i-check"/></svg></div><span class="confirmed-info"><small>CLIENTE ASSOCIADO</small><strong>{{ customer()!.name }}</strong><span>{{ customer()!.cardId }} <i>·</i> {{ customer()!.phone }}</span></span> } @else { <div class="confirmed-check guest-check"><svg><use href="#i-users"/></svg></div><span class="confirmed-info"><small>SEGMENTO</small><strong>Cliente avulso</strong><span>Compra sem identificação pessoal</span></span> }<button type="button" (click)="changeCustomer()">Alterar</button></div>
+        <div class="products-title"><div><span class="step-label">PASSO 02 / 03</span><h2>Adicionar produtos</h2><p>Pesquise no catálogo ou leia o código de barras.</p></div><span class="catalog-count">{{ products().length }} produtos</span></div>
+        <form class="barcode-search" (submit)="addByBarcode($event)"><span class="barcode-icon"><svg><use href="#i-barcode"/></svg></span><input aria-label="Pesquisar código de barras ou produto" [ngModel]="productSearch()" (ngModelChange)="productSearch.set($event)" name="productSearch" placeholder="Código de barras ou nome do produto"><button type="submit" title="Adicionar por código"><svg><use href="#i-plus"/></svg></button></form>
+        @if (feedback()) { <div class="pos-feedback">{{ feedback() }}</div> }
+        <div class="category-tabs">@for (item of categories(); track item) { <button type="button" [class.active]="category() === item" (click)="category.set(item)">{{ item }}</button> }</div>
+        <div class="product-grid">
+          @for (product of filteredProducts(); track product.id) {
+            <button class="product-card" type="button" (click)="addProduct(product)"><span class="product-art" [class]="'tone-' + product.tone">@if (product.imageUrl) { <img class="product-photo" [src]="product.imageUrl" alt="" loading="lazy" (error)="hideBrokenImage($event)" /> }<b>{{ product.icon }}</b><span class="product-code">{{ product.id.slice(-3) }}</span></span><span class="product-name">{{ product.name }}</span><span class="product-meta">{{ product.unit }} <i>·</i> {{ product.category }}</span><span class="product-price">{{ money(product.price) }}<b><svg><use href="#i-plus"/></svg></b></span></button>
+          } @empty { <div class="empty-products">Não encontramos produtos para esta pesquisa.</div> }
+        </div>
+        <div class="stock-footnote"><span class="stock-footnote-dot"></span> Stock disponível neste momento.</div>
+      </div>
+      <aside class="cart-panel">
+        <div class="cart-heading"><div><div class="panel-kicker">TALÃO DE VENDA</div><h2>Compra atual <span>{{ itemCount() }}</span></h2></div><button type="button" class="cart-options">•••</button></div>
+        <div class="cart-customer"><span class="cart-avatar">{{ initials(customer()?.name ?? 'A') }}</span><span><strong>{{ customer()?.name ?? 'Cliente avulso' }}</strong><small>{{ customer() ? 'ID ' + customer()!.id : 'Venda sem cartão' }}</small></span><span class="member-mark">✓</span></div>
+        <div class="cart-meta"><span><svg><use href="#i-clock"/></svg> Hoje</span><span>Caixa 01</span></div>
+        <div class="cart-items">
+          @if (cart().length === 0) {
+            <div class="cart-empty"><span class="empty-basket"><svg><use href="#i-box"/></svg></span><strong>Ainda sem produtos</strong><span>Escolha no catálogo para iniciar a compra.</span></div>
+          } @else {
+            @for (line of cart(); track line.product.id) {
+              <div class="cart-line"><span class="cart-product-icon" [class]="'tone-' + line.product.tone">@if (line.product.imageUrl) { <img class="cart-product-photo" [src]="line.product.imageUrl" alt="" loading="lazy" (error)="hideBrokenImage($event)" /> }<b>{{ line.product.icon }}</b></span><span class="line-info"><strong>{{ line.product.name }}</strong><small>{{ money(line.product.price) }} / {{ line.product.unit }}</small><span class="quantity-stepper"><button type="button" (click)="updateQuantity(line.product.id, -1)" aria-label="Diminuir quantidade">−</button><b>{{ line.quantity }}</b><button type="button" (click)="updateQuantity(line.product.id, 1)" aria-label="Aumentar quantidade">+</button></span></span><span class="line-total"><strong>{{ money(line.product.price * line.quantity) }}</strong><button type="button" (click)="removeProduct(line.product.id)" aria-label="Remover produto"><svg><use href="#i-trash"/></svg></button></span></div>
+            }
+          }
+        </div>
+        <div class="cart-summary"><div><span>Subtotal</span><strong>{{ money(subtotal()) }}</strong></div><div><span>Desconto</span><strong>—</strong></div><div class="total-line"><span>Total a pagar</span><strong>{{ money(subtotal()) }}</strong></div><div class="payment-hint"><svg><use href="#i-card"/></svg> Método de pagamento não selecionado</div><button type="button" class="complete-sale" [disabled]="cart().length === 0 || isSaving()" (click)="finishSale()">{{ isSaving() ? 'A registar…' : 'Concluir compra' }} <svg><use href="#i-arrow-right"/></svg></button><p>Ao concluir, o total é calculado e o stock é atualizado.</p></div>
+      </aside>
+    </div>
+  }
+
+  @if (showReceipt()) {
+    <div class="modal-backdrop"><div class="receipt-modal"><button class="modal-close" type="button" (click)="newSale()" aria-label="Fechar e iniciar nova compra"><svg><use href="#i-close"/></svg></button><div class="receipt-success"><svg><use href="#i-check"/></svg></div><span class="step-label">COMPRA REGISTADA</span><h2>Compra confirmada</h2><p>A compra foi registada e o stock atualizado.</p><div class="receipt-code"><span>REFERÊNCIA</span><strong>{{ receiptCode() }}</strong><i>{{ customer()?.name ?? 'Cliente avulso' }} <b>·</b> {{ money(receiptTotal()) }}</i></div><button class="confirm-button" type="button" (click)="newSale()">Iniciar nova compra <svg><use href="#i-arrow-right"/></svg></button></div></div>
+  }
+</section>

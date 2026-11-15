@@ -1,0 +1,114 @@
+<section class="chat-page">
+  <header class="chat-heading">
+    <div>
+      <div class="eyebrow"><span class="eyebrow-line"></span> INTELIGÊNCIA DA LOJA</div>
+      <h1>Converse com os seus dados</h1>
+      <p>Faça perguntas sobre vendas, stock e comportamento de compra.</p>
+    </div>
+    <button class="new-chat-button" type="button" (click)="startNewConversation()">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>
+      Nova conversa
+    </button>
+  </header>
+
+  <section class="chat-card" aria-label="Conversa com o assistente">
+    <div class="chat-layout">
+      <aside class="history-sidebar" aria-label="Histórico de conversas">
+        <div class="history-sidebar-heading">
+          <div>
+            <span class="history-menu-label">HISTÓRICO</span>
+            <strong>Conversas guardadas</strong>
+          </div>
+          <span class="history-count">{{ conversations().length }}</span>
+        </div>
+        <div class="history-list">
+          @for (conversation of conversations(); track conversation.id) {
+            <div class="history-item" [class.history-item-active]="activeConversationId() === conversation.id">
+              <button class="history-select" type="button" (click)="selectConversation(conversation.id)" [attr.aria-current]="activeConversationId() === conversation.id ? 'page' : null">
+                <strong>{{ conversation.title }}</strong>
+                <small>{{ conversationPreview(conversation) }}</small>
+                <span>{{ formatConversationDate(conversation.updatedAt) }}</span>
+              </button>
+              <button class="history-delete" type="button" (click)="deleteConversation(conversation.id, $event)" [attr.aria-label]="'Eliminar conversa ' + conversation.title" title="Eliminar conversa">×</button>
+            </div>
+          } @empty {
+            <p class="history-empty">As conversas anteriores aparecerão aqui.</p>
+          }
+        </div>
+        <p class="history-note">O histórico fica guardado neste navegador e associado à sua conta de administração.</p>
+      </aside>
+
+      <div class="chat-main">
+        <div class="assistant-status">
+          <span class="assistant-mark"><svg><use href="#i-spark"/></svg></span>
+          <div class="assistant-identity">
+            <strong>Assistente do Mercado</strong>
+            <span>Pode perguntar sobre as vendas, os produtos, os clientes e o stock da loja.</span>
+          </div>
+          <span class="status-pill">IA DA LOJA</span>
+        </div>
+        @if (storageWarning()) { <p class="storage-warning" role="status">{{ storageWarning() }}</p> }
+
+        <div class="conversation" aria-live="polite" aria-relevant="additions text">
+          <div class="date-stamp"><span></span><small>{{ todayLabel }}</small><span></span></div>
+
+          @for (message of messages(); track message.id) {
+            <article class="message-row" [class.user-row]="message.role === 'user'">
+              @if (message.role === 'assistant') {
+                <span class="message-avatar"><svg><use href="#i-spark"/></svg></span>
+              }
+              <div class="message-content">
+                <div class="message-meta">
+                  <strong>{{ message.role === 'assistant' ? 'Assistente do Mercado' : adminName }}</strong>
+                  <time>{{ message.time }}</time>
+                </div>
+                <div class="message-bubble" [class.assistant-bubble]="message.role === 'assistant'" [class.user-bubble]="message.role === 'user'" [class.error-bubble]="message.kind === 'error'">
+                  @if (message.role === 'assistant') {
+                    <div class="markdown-content" [innerHTML]="renderMarkdown(message.text)"></div>
+                  } @else {
+                    <p class="plain-message">{{ message.text }}</p>
+                  }
+                  @if (message.role === 'assistant' && message.kind !== 'welcome' && message.kind !== 'error') {
+                    <span class="response-footnote"><svg><use href="#i-spark"/></svg>{{ visibleProvider(message.mode) }}</span>
+                  }
+                </div>
+              </div>
+              @if (message.role === 'user') { <span class="user-avatar">{{ initials }}</span> }
+            </article>
+          }
+
+          @if (isSending()) {
+            <div class="message-row" role="status"><span class="message-avatar"><svg><use href="#i-spark"/></svg></span><div class="message-content"><div class="message-meta"><strong>Assistente do Mercado</strong></div><div class="message-bubble assistant-bubble typing-bubble"><span></span><span></span><span></span><small>A analisar os dados…</small></div></div></div>
+          }
+
+          @if (messages().length <= 1) {
+            <div class="suggestion-wrap">
+              <div class="suggestion-title">PERGUNTAS PARA COMEÇAR</div>
+              <div class="suggestion-grid">
+                @for (suggestion of suggestions; track suggestion.title) {
+                  <button type="button" class="suggestion-card" (click)="ask(suggestion.prompt)">
+                    <span class="suggestion-icon" [class]="'suggestion-' + suggestion.icon"><svg><use [attr.href]="'#i-' + suggestion.icon"/></svg></span>
+                    <span class="suggestion-copy"><strong>{{ suggestion.title }}</strong><small>{{ suggestion.prompt }}</small></span>
+                    <svg class="suggestion-arrow"><use href="#i-arrow-right"/></svg>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+          <div class="conversation-end" #endMarker></div>
+        </div>
+
+        <footer class="composer-wrap">
+          <form class="composer" (submit)="$event.preventDefault(); ask(draft)">
+            <textarea name="chatPrompt" [(ngModel)]="draft" placeholder="Escreva uma pergunta sobre vendas, clientes ou stock…" rows="2" aria-label="Escreva a sua pergunta" (keydown)="onComposerKeydown($event)"></textarea>
+            <div class="composer-tools">
+              <span><svg><use href="#i-spark"/></svg> Shift + Enter para nova linha</span>
+              <button type="submit" aria-label="Enviar pergunta" [disabled]="!draft.trim() || isSending()"><svg><use href="#i-send"/></svg></button>
+            </div>
+          </form>
+          <p class="composer-disclaimer">As respostas têm por base os dados da loja. As conversas ficam guardadas neste navegador.</p>
+        </footer>
+      </div>
+    </div>
+  </section>
+</section>
