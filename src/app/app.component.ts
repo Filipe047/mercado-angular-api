@@ -3,19 +3,19 @@ import { ChatComponent } from './components/chat.component';
 import { DashboardComponent } from './components/dashboard.component';
 import { DataViewComponent } from './components/data-view.component';
 import { LoginComponent } from './components/login.component';
-import { NotificationsComponent } from './components/notifications.component';
+import { MessagesComponent } from './components/messages.component';
 import { PosComponent } from './components/pos.component';
 import { RecommendationsComponent } from './components/recommendations.component';
 import { AdminSessionService } from './services/admin-session.service';
 import { DataBootstrapService } from './services/data-bootstrap.service';
 import type { AdminIdentity, PageKey } from './models';
 
-type AppPageKey = PageKey | 'notifications';
+type AppPageKey = PageKey;
 type ColorTheme = 'dark' | 'light';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DashboardComponent, PosComponent, ChatComponent, DataViewComponent, LoginComponent, RecommendationsComponent, NotificationsComponent],
+  imports: [DashboardComponent, PosComponent, ChatComponent, DataViewComponent, LoginComponent, RecommendationsComponent, MessagesComponent],
   selector: 'app-root', standalone: true, styleUrl: './app.component.css', templateUrl: './app.component.html',
 })
 export class App implements OnInit {
@@ -28,7 +28,7 @@ export class App implements OnInit {
   readonly pageNames: Record<AppPageKey, string> = {
     dashboard: 'Visão geral', customers: 'Clientes', purchases: 'Compras', products: 'Produtos',
     suppliers: 'Fornecedores', stock: 'Stock', recommendations: 'Previsões e recomendações', pos: 'Caixa', chat: 'Assistente IA',
-    notifications: 'Notificações',
+    messages: 'Mensagens Inteligentes',
   };
   readonly primaryNav: { key: AppPageKey; label: string; icon: string }[] = [{ key: 'dashboard', label: 'Visão geral', icon: 'grid' }];
   readonly operationsNav: { key: AppPageKey; label: string; icon: string }[] = [

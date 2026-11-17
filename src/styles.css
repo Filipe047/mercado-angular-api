@@ -87,7 +87,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 :root[data-theme] app-recommendations .refresh-recommendations{border-color:var(--line-strong);background:var(--surface);color:var(--accent-strong)}
 :root[data-theme] app-recommendations .history-import-actions button{background:var(--sidebar);color:#f5f8ef}
 
-/* Extend the same theme to integrated lists, chat, notifications and calendars. */
+/* Extend the same theme to integrated lists and chat. */
 :root[data-theme] app-data-view .data-summary,:root[data-theme] app-data-view .list-card,:root[data-theme] app-data-view .customer-modal,
 :root[data-theme] app-data-view .assigned-card{background:var(--surface);border-color:var(--line);color:var(--ink)}
 :root[data-theme] app-data-view .list-toolbar,:root[data-theme] app-data-view th,:root[data-theme] app-data-view .list-footer,
@@ -107,22 +107,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 :root[data-theme] app-chat .composer-wrap{background:linear-gradient(180deg,#19261ff0,#19261f 24%)}
 :root[data-theme] app-chat .composer textarea{background:transparent;color:var(--ink)}
 :root[data-theme] app-chat .composer-tools button{background:var(--sidebar);color:#f5f8ef}
-:root[data-theme] app-notifications .notification-card,:root[data-theme] app-notifications .calendar-card,
-:root[data-theme] app-notifications .queue-panel,:root[data-theme] app-notifications .calendar-panel,
-:root[data-theme] app-notifications .campaign-modal,:root[data-theme] app-notifications .view-switch,
-:root[data-theme] app-notifications .notification-list{background:var(--surface);border-color:var(--line);color:var(--ink)}
-:root[data-theme] app-notifications .calendar-day,:root[data-theme] app-notifications .notification-row,:root[data-theme] app-notifications .campaign-row{border-color:var(--line)}
-:root[data-theme] app-notifications h1,:root[data-theme] app-notifications h2,:root[data-theme] app-notifications h3{color:var(--ink)}
-:root[data-theme] app-notifications p,:root[data-theme] app-notifications small,:root[data-theme] app-notifications time{color:var(--muted-strong)}
-:root[data-theme] app-notifications .primary-action,:root[data-theme] app-notifications .approve-action{color:#17372d}
-:root[data-theme='dark'] app-notifications .calendar-notice{border-color:var(--line-strong)}
-:root[data-theme='dark'] app-notifications .notice-mark{background:var(--accent-soft);color:var(--accent-strong)}
-:root[data-theme='dark'] app-notifications .calendar-notice strong{color:var(--accent-strong)}
-:root[data-theme='dark'] app-notifications .status-pending_approval{background:#4c3924;color:#f0c27b}
-:root[data-theme='dark'] app-notifications .status-scheduled,:root[data-theme='dark'] app-notifications .status-sent{background:#2c412f;color:#c3f288}
-:root[data-theme='dark'] app-notifications .status-sending{background:#293c31;color:#bddca1}
-:root[data-theme='dark'] app-notifications .status-failed{background:var(--danger-soft);color:var(--danger)}
-:root[data-theme='dark'] app-notifications .message-preview div{background:var(--surface-soft);color:var(--ink-soft)}
 :root[data-theme] app-recommendations .forecast-card,:root[data-theme] app-recommendations .history-import-card,
 :root[data-theme] app-recommendations .recommendations-card,:root[data-theme] app-recommendations .table-card{background:var(--surface);border-color:var(--line);color:var(--ink)}
 :root[data-theme] app-recommendations .forecast-page h1,:root[data-theme] app-recommendations h2,:root[data-theme] app-recommendations h3{color:var(--ink)}

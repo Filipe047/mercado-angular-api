@@ -14,10 +14,11 @@ import type {
   MonthlyDemandRecord,
   MonthlyDemandUpsert,
   MonthlyTotal,
-  NotificationCampaignCreate,
-  NotificationCampaignDraft,
-  NotificationCampaignDraftRequest,
-  NotificationOut,
+  EligibleCustomer,
+  MarketingBatchProgress,
+  MarketingGenerationResponse,
+  MarketingMessage,
+  MarketingQueueResult,
   Product,
   ProductCreate,
   ProductForecast,
@@ -85,58 +86,46 @@ export class MercadoApiService {
     );
   }
 
-  notifications(): Observable<NotificationOut[]> {
-    return this.http.get<NotificationOut[]>(`${this.base}/notifications`);
+  eligibleMarketingCustomers(): Observable<EligibleCustomer[]> {
+    return this.http.get<EligibleCustomer[]>(`${this.base}/marketing/customers/eligible`);
   }
 
-  notificationCalendar(
-    startDate: string,
-    endDate: string,
-  ): Observable<NotificationOut[]> {
-    const params = new HttpParams()
-      .set("startDate", startDate)
-      .set("endDate", endDate);
-    return this.http.get<NotificationOut[]>(
-      `${this.base}/notifications/calendar`,
-      { params },
-    );
+  customerHabits(customerId: string): Observable<unknown> {
+    return this.http.get<unknown>(`${this.base}/marketing/customers/${encodeURIComponent(customerId)}/habits`);
   }
 
-  createNotificationCampaign(
-    payload: NotificationCampaignCreate,
-  ): Observable<NotificationOut> {
-    return this.http.post<NotificationOut>(
-      `${this.base}/notifications/campaigns`,
-      payload,
-    );
+  marketingMessages(status?: string): Observable<MarketingMessage[]> {
+    let params = new HttpParams();
+    if (status) params = params.set("status", status);
+    return this.http.get<MarketingMessage[]>(`${this.base}/marketing/messages`, { params });
   }
 
-  draftNotificationCampaign(payload: NotificationCampaignDraftRequest): Observable<NotificationCampaignDraft> {
-    return this.http.post<NotificationCampaignDraft>(
-      `${this.base}/notifications/campaigns/draft`,
-      payload,
-    );
+  generateMarketingMessages(payload: { audience: "allEligible" | "selected"; customerIds?: string[] }): Observable<MarketingGenerationResponse> {
+    return this.http.post<MarketingGenerationResponse>(`${this.base}/marketing/messages/generate`, payload);
   }
 
-  approveNotification(notificationId: string): Observable<NotificationOut> {
-    return this.http.post<NotificationOut>(
-      `${this.base}/notifications/${encodeURIComponent(notificationId)}/approve`,
-      {},
-    );
+  updateMarketingMessage(messageId: string, payload: { subject: string; body: string }): Observable<MarketingMessage> {
+    return this.http.patch<MarketingMessage>(`${this.base}/marketing/messages/${encodeURIComponent(messageId)}`, payload);
   }
 
-  rejectNotification(notificationId: string): Observable<NotificationOut> {
-    return this.http.post<NotificationOut>(
-      `${this.base}/notifications/${encodeURIComponent(notificationId)}/reject`,
-      {},
-    );
+  approveMarketingMessage(messageId: string): Observable<MarketingMessage> {
+    return this.http.post<MarketingMessage>(`${this.base}/marketing/messages/${encodeURIComponent(messageId)}/approve`, {});
   }
 
-  retryNotification(notificationId: string): Observable<NotificationOut> {
-    return this.http.post<NotificationOut>(
-      `${this.base}/notifications/${encodeURIComponent(notificationId)}/retry`,
-      { acknowledgePossibleDuplicate: true },
-    );
+  regenerateMarketingMessage(messageId: string): Observable<MarketingMessage> {
+    return this.http.post<MarketingMessage>(`${this.base}/marketing/messages/${encodeURIComponent(messageId)}/regenerate`, {});
+  }
+
+  queueMarketingMessages(messageIds: string[], intervalSeconds: number): Observable<MarketingQueueResult> {
+    return this.http.post<MarketingQueueResult>(`${this.base}/marketing/queue`, { messageIds, intervalSeconds });
+  }
+
+  marketingBatches(): Observable<MarketingBatchProgress[]> {
+    return this.http.get<MarketingBatchProgress[]>(`${this.base}/marketing/batches`);
+  }
+
+  marketingBatch(batchId: string): Observable<MarketingBatchProgress> {
+    return this.http.get<MarketingBatchProgress>(`${this.base}/marketing/batches/${encodeURIComponent(batchId)}`);
   }
 
   stock(): Observable<StockRecord[]> {

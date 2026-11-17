@@ -1,0 +1,106 @@
+<section class="messages-page">
+  <header class="messages-heading">
+    <div>
+      <span class="eyebrow">INTELIGÊNCIA · RELACIONAMENTO</span>
+      <h1>Mensagens Inteligentes</h1>
+      <p>Prepare recomendações personalizadas para clientes elegíveis e reveja cada mensagem antes do envio.</p>
+    </div>
+    <button type="button" class="primary-action" (click)="generateMessages()" [disabled]="generating() || loadingCustomers()">
+      @if (generating()) { <span class="spinner" aria-hidden="true"></span> A gerar… } @else { <span aria-hidden="true">✦</span> Gerar Mensagens }
+    </button>
+  </header>
+
+  <section class="audience-card" aria-labelledby="audience-title">
+    <div class="section-title"><div><span class="step-number">1</span><div><h2 id="audience-title">Escolha o público</h2><p>As mensagens são criadas apenas para clientes elegíveis.</p></div></div></div>
+    <div class="audience-options">
+      <label class="audience-option" [class.chosen]="audience() === 'allEligible'"><input type="radio" name="audience" [checked]="audience() === 'allEligible'" (change)="setAudience('allEligible')"><span><strong>Todos os clientes elegíveis</strong><small>Gerar uma mensagem individual para cada cliente elegível.</small></span></label>
+      <label class="audience-option" [class.chosen]="audience() === 'selected'"><input type="radio" name="audience" [checked]="audience() === 'selected'" (change)="setAudience('selected')"><span><strong>Escolher clientes</strong><small>Selecionar clientes elegíveis para esta geração.</small></span></label>
+    </div>
+    @if (audience() === 'selected') {
+      <div class="eligible-list">
+        @if (loadingCustomers()) { <div class="inline-state"><span class="spinner"></span> A carregar clientes elegíveis…</div> }
+        @else if (customerError()) { <div class="inline-error" role="alert">{{ customerError() }} <button type="button" class="text-button" (click)="loadCustomers()">Tentar novamente</button></div> }
+        @else if (customers().length === 0) { <p class="empty-inline">Não existem clientes elegíveis neste momento.</p> }
+        @else {
+          @for (customer of customers(); track customer.id) {
+            <label class="customer-choice"><input type="checkbox" [checked]="selectedCustomers().includes(customer.id)" (change)="toggleCustomer(customer.id, $any($event.target).checked)"><span><strong>{{ customer.name }}</strong><small>{{ customer.email }}</small></span></label>
+          }
+        }
+      </div>
+    }
+    @if (customerError() && audience() === 'allEligible') { <p class="inline-error" role="alert">{{ customerError() }} <button type="button" class="text-button" (click)="loadCustomers()">Tentar novamente</button></p> }
+    <div class="generate-foot"><span>{{ customers().length }} cliente(s) elegível(is)</span><button type="button" class="primary-action compact" (click)="generateMessages()" [disabled]="generating() || loadingCustomers()">{{ generating() ? 'A gerar…' : 'Gerar Mensagens' }}</button></div>
+  </section>
+
+  @if (actionError()) { <div class="alert error-alert" role="alert">{{ actionError() }}</div> }
+  @if (generationNote()) { <div class="alert success-alert" role="status">{{ generationNote() }}</div> }
+  @if (successNote()) { <div class="alert success-alert" role="status">{{ successNote() }}</div> }
+
+  <section class="message-section" aria-labelledby="messages-title">
+    <div class="section-heading"><div><span class="eyebrow">REVISÃO</span><h2 id="messages-title">Mensagens geradas</h2><p>Edite o conteúdo e aprove as mensagens antes de as colocar na fila.</p></div><button type="button" class="secondary-action" (click)="loadMessages()" [disabled]="loadingMessages()">Atualizar lista</button></div>
+    @if (loadError()) { <div class="state-card error-state" role="alert"><strong>{{ loadError() }}</strong><button type="button" class="secondary-action" (click)="loadMessages()">Tentar novamente</button></div> }
+    @else if (loadingMessages()) { <div class="state-card"><span class="spinner"></span><strong>A carregar mensagens…</strong></div> }
+    @else if (messages().length === 0) { <div class="state-card empty-state"><span class="empty-icon">✦</span><strong>Ainda não há mensagens</strong><p>Escolha um público e selecione «Gerar Mensagens» para preparar sugestões personalizadas.</p></div> }
+    @else {
+      <div class="message-list">
+        @for (message of messages(); track message.id) {
+          <article class="message-card">
+            <div class="message-card-head">
+              <div class="customer-heading"><label class="message-select" [class.disabled]="!isApproved(message)" [attr.title]="isApproved(message) ? 'Selecionar para envio' : 'Aprove a mensagem antes de a selecionar'"><input type="checkbox" [checked]="selectedMessages().includes(message.id)" [disabled]="!isApproved(message)" (change)="toggleMessage(message.id, $any($event.target).checked)"><span class="sr-only">Selecionar mensagem de {{ message.customerName }}</span></label><div><h3>{{ message.customerName }}</h3><small>Gerada {{ message.createdAt | date:'d MMM y, HH:mm' }}</small></div></div>
+              <span class="status-pill" [class]="'status-pill status-' + message.status">{{ statusLabel(message.status) }}</span>
+            </div>
+            <div class="message-fields">
+              <label class="field-label">Assunto<input type="text" [(ngModel)]="drafts[message.id].subject" [disabled]="!canEdit(message)" maxlength="200"></label>
+              <label class="field-label">Mensagem<textarea rows="4" [(ngModel)]="drafts[message.id].body" [disabled]="!canEdit(message)" maxlength="5000"></textarea></label>
+            </div>
+            @if (message.recommendedProducts.length > 0) {
+              <section class="recommendations" aria-label="Produtos recomendados"><h4>Produtos recomendados</h4><div class="product-list">
+                @for (product of message.recommendedProducts; track product.productId) {
+                  <div class="product-item"><div class="product-top"><div><strong>{{ product.name }}</strong><small>{{ product.category }} · {{ product.unit }}</small></div><b>{{ money(product.priceKz) }}</b></div>
+                    @if (product.nutritionVerified) {
+                      <div class="nutrition"><span class="verified">Dados nutricionais verificados</span>@if (product.nutritionServingSize) { <small>Porção: {{ product.nutritionServingSize }}</small> }<div class="nutrition-values">
+                        @if (product.energyKcal != null) { <span>{{ product.energyKcal }} kcal</span> }
+                        @if (product.proteinG != null) { <span>Proteína {{ product.proteinG }} g</span> }
+                        @if (product.carbsG != null) { <span>Hidratos {{ product.carbsG }} g</span> }
+                        @if (product.fatG != null) { <span>Gordura {{ product.fatG }} g</span> }
+                        @if (product.fiberG != null) { <span>Fibra {{ product.fiberG }} g</span> }
+                      </div></div>
+                    }
+                  </div>
+                }
+              </div></section>
+            }
+            @if (message.reason) { <p class="reason"><strong>Motivo da recomendação:</strong> {{ message.reason }}</p> }
+            @if (message.lastError) { <p class="message-error"><strong>Detalhe do último erro:</strong> {{ message.lastError }}</p> }
+            <div class="message-actions">
+              <div class="secondary-actions">
+                @if (canEdit(message)) { <button type="button" class="secondary-action" (click)="saveMessage(message)" [disabled]="busyMessageId() === message.id">Guardar</button> }
+                @if (canApprove(message)) { <button type="button" class="approve-action" (click)="approve(message)" [disabled]="busyMessageId() === message.id">{{ busyMessageId() === message.id ? 'A guardar…' : 'Aprovar' }}</button> }
+                @if (!['sent', 'sending', 'queued'].includes(message.status)) { <button type="button" class="text-button" (click)="regenerate(message)" [disabled]="busyMessageId() === message.id">Regenerar</button> }
+              </div>
+              @if (isApproved(message)) { <button type="button" class="send-action" (click)="sendOne(message)" [disabled]="queueing()"><span aria-hidden="true">➤</span> Enviar</button> }
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="queue-card" aria-labelledby="queue-title">
+    <div class="queue-copy"><span class="step-number">2</span><div><h2 id="queue-title">Fila de envio</h2><p>O envio só começa depois da aprovação. Pode enviar uma mensagem ou várias de uma vez.</p></div></div>
+    <div class="queue-controls"><label class="interval-field">Intervalo entre mensagens (segundos)<input type="number" min="1" max="3600" step="1" [ngModel]="intervalSeconds()" (ngModelChange)="intervalSeconds.set($event)"></label><div class="queue-actions"><button type="button" class="secondary-action" (click)="selectAllApprovedMessages()" [disabled]="queueing() || !hasApprovedMessages()">Selecionar todas aprovadas</button>@if (selectedMessages().length > 0) { <button type="button" class="text-button" (click)="clearMessageSelection()" [disabled]="queueing()">Limpar selecção</button> }<button type="button" class="send-action mass-send" (click)="sendSelected()" [disabled]="queueing() || selectedMessages().length === 0"><span aria-hidden="true">➤</span> {{ queueing() ? 'A iniciar fila…' : 'Enviar mensagens selecionadas' }} <span class="selection-count">{{ selectedMessages().length }}</span></button></div></div>
+    <p class="queue-note">Intervalo permitido: 1–3600 segundos. Valor inicial: 10 segundos. Não é criado qualquer agendamento por data.</p>
+    @if (queueError()) { <p class="inline-error" role="alert">{{ queueError() }}</p> }
+  </section>
+
+  <section class="progress-section" aria-labelledby="progress-title">
+    <div class="section-heading"><div><span class="eyebrow">ACOMPANHAMENTO</span><h2 id="progress-title">Progresso recente</h2><p>O progresso é atualizado automaticamente enquanto um lote estiver ativo.</p></div></div>
+    @if (pollingError()) { <p class="inline-error" role="status">{{ pollingError() }}</p> }
+    @if (batchLoadError()) { <div class="state-card error-state" role="alert"><strong>{{ batchLoadError() }}</strong><button type="button" class="secondary-action" (click)="refreshBatches()">Tentar novamente</button></div> }
+    @else if (loadingBatches()) { <div class="state-card"><span class="spinner"></span><strong>A carregar envios recentes…</strong></div> }
+    @else if (activeBatch(); as batch) {
+      <article class="progress-card"><div class="progress-head"><div><strong>Lote {{ batch.id }}</strong><small>{{ batch.createdAt | date:'d MMM y, HH:mm' }} · {{ batchStatusLabel(batch.status) }}</small></div><span class="progress-percent">{{ batch.progressPercent }}%</span></div><div class="progress-track" role="progressbar" [attr.aria-valuenow]="batch.progressPercent" aria-valuemin="0" aria-valuemax="100"><span [style.width.%]="batch.progressPercent"></span></div><div class="progress-stats"><span><b>{{ batch.total }}</b> total</span><span><b>{{ batch.sent }}</b> enviadas</span><span><b>{{ batch.failed }}</b> falhadas</span><span><b>{{ batch.queued }}</b> na fila</span><span><b>{{ batch.intervalSeconds }} s</b> de intervalo</span></div></article>
+    } @else if (batches().length === 0) { <div class="state-card compact-state"><strong>Sem envios registados</strong><p>Quando iniciar um envio, o progresso do lote aparecerá aqui.</p></div> }
+    @if (batches().length > 1) { <div class="recent-batches"><h3>Atividade recente</h3>@for (batch of batches().slice(0, 4); track batch.id) { <div class="batch-row"><span>{{ batchStatusLabel(batch.status) }}</span><span>{{ batch.sent }}/{{ batch.total }} enviadas · {{ batch.failed }} falhadas</span><time>{{ batch.createdAt | date:'d MMM, HH:mm' }}</time></div> }</div> }
+  </section>
+</section>

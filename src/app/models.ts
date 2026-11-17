@@ -6,7 +6,7 @@ export type PageKey =
   | "suppliers"
   | "stock"
   | "recommendations"
-  | "notifications"
+  | "messages"
   | "pos"
   | "chat";
 
@@ -71,54 +71,68 @@ export interface ProductCreate {
   nutritionVerified?: boolean;
 }
 
-export type NotificationCategory =
-  "general_campaign" | "seasonal_campaign" | "extraordinary";
-export type NotificationScheduleMode = "fixed" | "dynamic";
-export type NotificationStatus =
-  | "pending_approval"
-  | "scheduled"
-  | "sending"
-  | "sent"
-  | "failed"
-  | "cancelled"
-  | "predicted";
-
-export interface NotificationOut {
+export interface EligibleCustomer {
   id: string;
-  title: string;
-  category: NotificationCategory | string;
-  scheduleMode: NotificationScheduleMode;
-  scheduledAt: string;
-  status: NotificationStatus | string;
-  approvalRequired: boolean;
-  customerId?: string | null;
-  productId?: string | null;
+  name: string;
+  email: string;
+}
+
+export interface RecommendedMarketingProduct {
+  productId: string;
+  name: string;
+  category: string;
+  unit: string;
+  priceKz: number;
+  nutritionVerified: boolean;
+  nutritionServingSize: string | null;
+  energyKcal: number | null;
+  proteinG: number | null;
+  carbsG: number | null;
+  fatG: number | null;
+  fiberG: number | null;
+}
+
+export interface MarketingMessage {
+  id: string;
+  customerId: string;
+  customerName: string;
+  generationBatchId: string;
+  status: string;
   subject: string;
   body: string;
-  createdAt: string;
-  triggerDescription?: string | null;
+  recommendedProducts: RecommendedMarketingProduct[];
+  reason: string;
+  deliveryBatchId: string | null;
   attemptCount: number;
-  lastError?: string | null;
+  maxAttempts: number;
+  lastError: string | null;
+  createdAt: string;
+  sentAt: string | null;
 }
 
-export interface NotificationCampaignCreate {
-  title: string;
-  category: NotificationCategory;
-  scheduleMode: "fixed";
-  scheduledAt: string;
-  subject: string;
-  body: string;
+export interface MarketingGenerationResponse {
+  generationBatchId: string;
+  generatedCount: number;
+  skippedCount: number;
+  messages: MarketingMessage[];
 }
 
-export interface NotificationCampaignDraftRequest {
-  title: string;
-  category: NotificationCategory;
-  brief: string;
+export interface MarketingBatchProgress {
+  id: string;
+  status: string;
+  intervalSeconds: number;
+  total: number;
+  sent: number;
+  failed: number;
+  queued: number;
+  progressPercent: number;
+  createdAt: string;
 }
 
-export interface NotificationCampaignDraft {
-  subject: string;
-  body: string;
+export interface MarketingQueueResult {
+  deliveryBatchId: string;
+  queuedCount: number;
+  intervalSeconds: number;
 }
 
 export interface BarcodeRecord {
