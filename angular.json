@@ -69,7 +69,7 @@
             "production": {
               "fileReplacements": [
                 {
-                  "replace": "src/app/core/app.config.ts",
+                  "replace": "src/app/core/api.config.ts",
                   "with": "src/app/core/app.config.prod.ts"
                 }
               ],
